@@ -103,6 +103,7 @@ When the repository is in detached HEAD state, RepoPulse displays:
 ```text
 (detached HEAD)
 
+
 ### 3. 📊 Commit Count
 
 Calculates the total number of commits in the repository.
@@ -220,6 +221,13 @@ Supported names include:
 - `COPYING`
 - `COPYING.txt`
 
+
+### 16. 🔄 CI Workflow Presence
+
+Reports whether the repository contains a GitHub Actions workflow file in:
+
+```text
+.github/workflows/
 
 ---
 
@@ -742,7 +750,23 @@ repopulse analyze /path/to/repository
 ### 7. Generate JSON Output
 
 ```bash
-repopulse analyze . --json
+repopulse analyze --json
+```
+
+RepoPulse returns structured JSON suitable for scripts and future integrations:
+
+```json
+{
+  "version": "0.1.0",
+  "repository": ".",
+  "repository_root": "/path/to/repository",
+  "readme_present": true,
+  "license_present": true,
+  "ci_workflow_present": true,
+  "working_tree_clean": true,
+  "branch": "main",
+  "total_commits": 12
+}
 ```
 
 ### 8. Use Module Syntax
@@ -791,11 +815,12 @@ The current test suite covers:
 - Clean and dirty working tree detection
 - README presence detection
 - License presence detection
+- GitHub Actions workflow detection
 
 Current development state:
 
 ```text
-20 passed
+21 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.

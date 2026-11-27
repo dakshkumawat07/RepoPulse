@@ -53,3 +53,27 @@ def has_license(repository_root: str) -> bool:
         and path.name.lower() in LICENSE_FILENAMES
         for path in root.iterdir()
     )
+
+
+def has_ci_workflow(repository_root: str) -> bool:
+    """
+    Check whether the repository contains a GitHub Actions workflow.
+
+    Args:
+        repository_root: Absolute path to the repository root.
+
+    Returns:
+        True if a GitHub Actions workflow file exists, otherwise False.
+    """
+    workflow_directory = (
+        Path(repository_root) / ".github" / "workflows"
+    )
+
+    if not workflow_directory.is_dir():
+        return False
+
+    return any(
+        path.is_file()
+        and path.suffix.lower() in {".yml", ".yaml"}
+        for path in workflow_directory.iterdir()
+    )
