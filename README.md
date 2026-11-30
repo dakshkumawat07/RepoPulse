@@ -229,6 +229,11 @@ Reports whether the repository contains a GitHub Actions workflow file in:
 ```text
 .github/workflows/
 
+
+### 17. 🧹 `.gitignore` Presence
+
+Reports whether the repository root contains a `.gitignore` file.
+
 ---
 
 ## 🖥️ Example Output
@@ -241,6 +246,7 @@ RepoPulse
 Repository:
 Repository Root: /path/to/repository    .
 README:        present
+.gitignore:    present
 Working Tree: clean
 License:       present
 Branch:        main
@@ -816,11 +822,12 @@ The current test suite covers:
 - README presence detection
 - License presence detection
 - GitHub Actions workflow detection
+- `.gitignore` presence detection
 
 Current development state:
 
 ```text
-21 passed
+22 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.

@@ -446,3 +446,32 @@ def test_cli_json_output_reports_ci_workflow_presence(tmp_path):
     data = json.loads(result.stdout)
 
     assert data["ci_workflow_present"] is True
+
+
+def test_cli_json_output_reports_gitignore_presence(tmp_path):
+    repository = create_test_repository(tmp_path)
+
+    make_commit(repository, "file.txt", "hello", "initial commit")
+    make_commit(
+        repository,
+        ".gitignore",
+        "__pycache__/\n",
+        "add gitignore",
+    )
+
+    result = subprocess.run(
+        [
+            "python",
+            "-m",
+            "src.repopulse",
+            "analyze",
+            str(repository),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    data = json.loads(result.stdout)
+
+    assert data["gitignore_present"] is True

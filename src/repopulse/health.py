@@ -77,3 +77,18 @@ def has_ci_workflow(repository_root: str) -> bool:
         and path.suffix.lower() in {".yml", ".yaml"}
         for path in workflow_directory.iterdir()
     )
+
+
+def has_gitignore(repository_root: str) -> bool:
+    """
+    Check whether the repository root contains a .gitignore file.
+
+    Args:
+        repository_root: Absolute path to the repository root.
+
+    Returns:
+        True if a .gitignore file exists, otherwise False.
+    """
+    gitignore_path = Path(repository_root) / ".gitignore"
+
+    return gitignore_path.is_file()

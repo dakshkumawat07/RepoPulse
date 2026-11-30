@@ -26,7 +26,12 @@ from .hotspots import (
     get_file_change_frequency,
 )
 
-from .health import has_ci_workflow, has_license, has_readme
+from .health import (
+    has_ci_workflow,
+    has_gitignore,
+    has_license,
+    has_readme,
+)
 
 def positive_int(value: str) -> int:
     """Return a positive integer for command-line arguments."""
@@ -115,6 +120,7 @@ def main() -> int:
         readme_present = has_readme(repository_root)
         license_present = has_license(repository_root)
         ci_workflow_present = has_ci_workflow(repository_root)
+        gitignore_present = has_gitignore(repository_root)
         working_tree_clean = is_working_tree_clean(
             args.repository
         )
@@ -141,6 +147,7 @@ def main() -> int:
                 "readme_present": readme_present,
                 "license_present": license_present,
                 "ci_workflow_present": ci_workflow_present,
+                "gitignore_present": gitignore_present,
                 "working_tree_clean": working_tree_clean,
                 "branch": branch,
                 "total_commits": commit_count,
@@ -171,6 +178,10 @@ def main() -> int:
         print(f"License:       {license_status}")
         ci_status = "present" if ci_workflow_present else "missing"
         print(f"CI Workflow:   {ci_status}")
+        gitignore_status = (
+            "present" if gitignore_present else "missing"
+        )
+        print(f".gitignore:    {gitignore_status}")
         working_tree_status = (
             "clean" if working_tree_clean else "dirty"
         )
