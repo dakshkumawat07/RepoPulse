@@ -475,3 +475,37 @@ def test_cli_json_output_reports_gitignore_presence(tmp_path):
     data = json.loads(result.stdout)
 
     assert data["gitignore_present"] is True
+
+
+
+def test_cli_json_output_reports_test_directory_presence(tmp_path):
+    repository = create_test_repository(tmp_path)
+
+    make_commit(repository, "file.txt", "hello", "initial commit")
+
+    test_directory = repository / "tests"
+    test_directory.mkdir()
+
+    make_commit(
+        repository,
+        "tests/test_example.py",
+        "def test_example():\n    assert True\n",
+        "add tests",
+    )
+
+    result = subprocess.run(
+        [
+            "python",
+            "-m",
+            "src.repopulse",
+            "analyze",
+            str(repository),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    data = json.loads(result.stdout)
+
+    assert data["test_directory_present"] is True

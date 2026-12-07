@@ -234,6 +234,18 @@ Reports whether the repository contains a GitHub Actions workflow file in:
 
 Reports whether the repository root contains a `.gitignore` file.
 
+
+### 18. 🧪 Test Directory Presence
+
+Reports whether the repository root contains a common test directory.
+
+Supported directory names include:
+
+- `test`
+- `tests`
+- `spec`
+- `specs`
+
 ---
 
 ## 🖥️ Example Output
@@ -248,6 +260,7 @@ Repository Root: /path/to/repository    .
 README:        present
 .gitignore:    present
 Working Tree: clean
+Tests:         present
 License:       present
 Branch:        main
 Total Commits: 12
@@ -823,11 +836,12 @@ The current test suite covers:
 - License presence detection
 - GitHub Actions workflow detection
 - `.gitignore` presence detection
+- Test directory presence detection
 
 Current development state:
 
 ```text
-22 passed
+23 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.

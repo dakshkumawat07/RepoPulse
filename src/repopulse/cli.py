@@ -31,6 +31,7 @@ from .health import (
     has_gitignore,
     has_license,
     has_readme,
+    has_test_directory,
 )
 
 def positive_int(value: str) -> int:
@@ -121,6 +122,9 @@ def main() -> int:
         license_present = has_license(repository_root)
         ci_workflow_present = has_ci_workflow(repository_root)
         gitignore_present = has_gitignore(repository_root)
+        test_directory_present = has_test_directory(
+            repository_root
+        )
         working_tree_clean = is_working_tree_clean(
             args.repository
         )
@@ -148,6 +152,7 @@ def main() -> int:
                 "license_present": license_present,
                 "ci_workflow_present": ci_workflow_present,
                 "gitignore_present": gitignore_present,
+                "test_directory_present": test_directory_present,
                 "working_tree_clean": working_tree_clean,
                 "branch": branch,
                 "total_commits": commit_count,
@@ -182,6 +187,10 @@ def main() -> int:
             "present" if gitignore_present else "missing"
         )
         print(f".gitignore:    {gitignore_status}")
+        test_directory_status = (
+            "present" if test_directory_present else "missing"
+        )
+        print(f"Tests:         {test_directory_status}")
         working_tree_status = (
             "clean" if working_tree_clean else "dirty"
         )

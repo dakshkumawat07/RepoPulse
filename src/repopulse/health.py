@@ -92,3 +92,29 @@ def has_gitignore(repository_root: str) -> bool:
     gitignore_path = Path(repository_root) / ".gitignore"
 
     return gitignore_path.is_file()
+
+
+TEST_DIRECTORY_NAMES = {
+    "test",
+    "tests",
+    "spec",
+    "specs",
+}
+
+
+def has_test_directory(repository_root: str) -> bool:
+    """
+    Check whether the repository root contains a common test directory.
+
+    Args:
+        repository_root: Absolute path to the repository root.
+
+    Returns:
+        True if a supported test directory exists, otherwise False.
+    """
+    root = Path(repository_root)
+
+    return any(
+        (root / directory_name).is_dir()
+        for directory_name in TEST_DIRECTORY_NAMES
+    )
