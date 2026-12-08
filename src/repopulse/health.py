@@ -118,3 +118,36 @@ def has_test_directory(repository_root: str) -> bool:
         (root / directory_name).is_dir()
         for directory_name in TEST_DIRECTORY_NAMES
     )
+
+
+BUILD_CONFIG_FILENAMES = {
+    "pyproject.toml",
+    "setup.py",
+    "setup.cfg",
+    "package.json",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "cargo.toml",
+    "go.mod",
+    "makefile",
+}
+
+
+def has_build_config(repository_root: str) -> bool:
+    """
+    Check whether the repository root contains a common build configuration.
+
+    Args:
+        repository_root: Absolute path to the repository root.
+
+    Returns:
+        True if a supported build configuration file exists, otherwise False.
+    """
+    root = Path(repository_root)
+
+    return any(
+        path.is_file()
+        and path.name.lower() in BUILD_CONFIG_FILENAMES
+        for path in root.iterdir()
+    )

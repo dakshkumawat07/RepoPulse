@@ -246,6 +246,20 @@ Supported directory names include:
 - `spec`
 - `specs`
 
+### 19. 🏗️ Build Configuration Presence
+
+Reports whether the repository root contains a common build configuration file.
+
+Supported examples include:
+
+- `pyproject.toml`
+- `package.json`
+- `pom.xml`
+- `build.gradle`
+- `Cargo.toml`
+- `go.mod`
+- `Makefile`
+
 ---
 
 ## 🖥️ Example Output
@@ -259,6 +273,7 @@ Repository:
 Repository Root: /path/to/repository    .
 README:        present
 .gitignore:    present
+Build Config:  present
 Working Tree: clean
 Tests:         present
 License:       present
@@ -782,6 +797,7 @@ RepoPulse returns structured JSON suitable for scripts and future integrations:
   "readme_present": true,
   "license_present": true,
   "ci_workflow_present": true,
+  "build_config_present": true,
   "working_tree_clean": true,
   "branch": "main",
   "total_commits": 12
@@ -837,11 +853,13 @@ The current test suite covers:
 - GitHub Actions workflow detection
 - `.gitignore` presence detection
 - Test directory presence detection
+- Build configuration presence detection
+
 
 Current development state:
 
 ```text
-23 passed
+24 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.

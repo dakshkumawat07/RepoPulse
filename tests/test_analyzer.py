@@ -509,3 +509,31 @@ def test_cli_json_output_reports_test_directory_presence(tmp_path):
     data = json.loads(result.stdout)
 
     assert data["test_directory_present"] is True
+
+def test_cli_json_output_reports_build_config_presence(tmp_path):
+    repository = create_test_repository(tmp_path)
+
+    make_commit(repository, "file.txt", "hello", "initial commit")
+    make_commit(
+        repository,
+        "pyproject.toml",
+        "[project]\nname = \"test-project\"\n",
+        "add build config",
+    )
+
+    result = subprocess.run(
+        [
+            "python",
+            "-m",
+            "src.repopulse",
+            "analyze",
+            str(repository),
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    data = json.loads(result.stdout)
+
+    assert data["build_config_present"] is True

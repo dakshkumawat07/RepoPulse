@@ -27,6 +27,7 @@ from .hotspots import (
 )
 
 from .health import (
+    has_build_config,
     has_ci_workflow,
     has_gitignore,
     has_license,
@@ -125,6 +126,7 @@ def main() -> int:
         test_directory_present = has_test_directory(
             repository_root
         )
+        build_config_present = has_build_config(repository_root)
         working_tree_clean = is_working_tree_clean(
             args.repository
         )
@@ -153,6 +155,7 @@ def main() -> int:
                 "ci_workflow_present": ci_workflow_present,
                 "gitignore_present": gitignore_present,
                 "test_directory_present": test_directory_present,
+                "build_config_present": build_config_present,
                 "working_tree_clean": working_tree_clean,
                 "branch": branch,
                 "total_commits": commit_count,
@@ -191,6 +194,10 @@ def main() -> int:
             "present" if test_directory_present else "missing"
         )
         print(f"Tests:         {test_directory_status}")
+        build_config_status = (
+            "present" if build_config_present else "missing"
+        )
+        print(f"Build Config:  {build_config_status}")
         working_tree_status = (
             "clean" if working_tree_clean else "dirty"
         )
