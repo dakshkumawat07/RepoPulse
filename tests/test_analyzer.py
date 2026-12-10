@@ -1,6 +1,7 @@
 import json
 import subprocess
 import src.repopulse.git as git_module
+import src.repopulse.health as health_module
 
 from src.repopulse.cli import create_parser
 
@@ -537,3 +538,26 @@ def test_cli_json_output_reports_build_config_presence(tmp_path):
     data = json.loads(result.stdout)
 
     assert data["build_config_present"] is True
+
+
+def test_calculate_onboarding_health_score():
+    complete_score = health_module.calculate_onboarding_health_score(
+        readme_present=True,
+        license_present=True,
+        ci_workflow_present=True,
+        gitignore_present=True,
+        test_directory_present=True,
+        build_config_present=True,
+    )
+
+    empty_score = health_module.calculate_onboarding_health_score(
+        readme_present=False,
+        license_present=False,
+        ci_workflow_present=False,
+        gitignore_present=False,
+        test_directory_present=False,
+        build_config_present=False,
+    )
+
+    assert complete_score == 100
+    assert empty_score == 0

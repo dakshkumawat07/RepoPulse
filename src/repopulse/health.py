@@ -151,3 +151,32 @@ def has_build_config(repository_root: str) -> bool:
         and path.name.lower() in BUILD_CONFIG_FILENAMES
         for path in root.iterdir()
     )
+
+
+def calculate_onboarding_health_score(
+    *,
+    readme_present: bool,
+    license_present: bool,
+    ci_workflow_present: bool,
+    gitignore_present: bool,
+    test_directory_present: bool,
+    build_config_present: bool,
+) -> int:
+    """
+    Calculate an onboarding health score from repository signals.
+
+    Each available signal has equal weight.
+
+    Returns:
+        A score from 0 to 100.
+    """
+    signals = (
+        readme_present,
+        license_present,
+        ci_workflow_present,
+        gitignore_present,
+        test_directory_present,
+        build_config_present,
+    )
+
+    return round(sum(signals) / len(signals) * 100)

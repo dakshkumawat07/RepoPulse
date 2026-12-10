@@ -260,6 +260,21 @@ Supported examples include:
 - `go.mod`
 - `Makefile`
 
+### 20. 📈 Onboarding Health Score
+
+Calculates an explainable onboarding-health score from 0 to 100.
+
+The score gives equal weight to:
+
+- README presence
+- License presence
+- CI workflow presence
+- `.gitignore` presence
+- Test directory presence
+- Build configuration presence
+
+This score is an onboarding signal, not a complete measurement of code quality.
+
 ---
 
 ## 🖥️ Example Output
@@ -274,6 +289,7 @@ Repository Root: /path/to/repository    .
 README:        present
 .gitignore:    present
 Build Config:  present
+Onboarding Health: 83/100
 Working Tree: clean
 Tests:         present
 License:       present
@@ -798,6 +814,7 @@ RepoPulse returns structured JSON suitable for scripts and future integrations:
   "license_present": true,
   "ci_workflow_present": true,
   "build_config_present": true,
+  "onboarding_health_score": 83,
   "working_tree_clean": true,
   "branch": "main",
   "total_commits": 12
@@ -854,12 +871,12 @@ The current test suite covers:
 - `.gitignore` presence detection
 - Test directory presence detection
 - Build configuration presence detection
-
+- Onboarding health score calculation
 
 Current development state:
 
 ```text
-24 passed
+25 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.
