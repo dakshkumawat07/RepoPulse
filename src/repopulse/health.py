@@ -180,3 +180,25 @@ def calculate_onboarding_health_score(
     )
 
     return round(sum(signals) / len(signals) * 100)
+
+
+def get_onboarding_health_rating(score: int) -> str:
+    """
+    Return a human-readable rating for an onboarding health score.
+
+    Args:
+        score: Onboarding health score from 0 to 100.
+
+    Returns:
+        A rating describing the score range.
+    """
+    if score == 100:
+        return "Excellent"
+
+    if score >= 67:
+        return "Good"
+
+    if score >= 34:
+        return "Fair"
+
+    return "Needs Attention"

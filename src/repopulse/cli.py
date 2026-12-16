@@ -28,6 +28,7 @@ from .hotspots import (
 
 from .health import (
     calculate_onboarding_health_score,
+    get_onboarding_health_rating,
     has_build_config,
     has_ci_workflow,
     has_gitignore,
@@ -138,6 +139,9 @@ def main() -> int:
                 build_config_present=build_config_present,
             )
         )
+        onboarding_health_rating = get_onboarding_health_rating(
+            onboarding_health_score
+        )
         working_tree_clean = is_working_tree_clean(
             args.repository
         )
@@ -168,6 +172,7 @@ def main() -> int:
                 "test_directory_present": test_directory_present,
                 "build_config_present": build_config_present,
                 "onboarding_health_score": onboarding_health_score,
+                "onboarding_health_rating": onboarding_health_rating,
                 "working_tree_clean": working_tree_clean,
                 "branch": branch,
                 "total_commits": commit_count,
@@ -213,6 +218,7 @@ def main() -> int:
         print(
             f"Onboarding Health: {onboarding_health_score}/100"
         )
+        print(f"Onboarding Rating: {onboarding_health_rating}")
         working_tree_status = (
             "clean" if working_tree_clean else "dirty"
         )

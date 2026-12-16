@@ -561,3 +561,14 @@ def test_calculate_onboarding_health_score():
 
     assert complete_score == 100
     assert empty_score == 0
+
+
+def test_get_onboarding_health_rating():
+    assert health_module.get_onboarding_health_rating(100) == (
+        "Excellent"
+    )
+    assert health_module.get_onboarding_health_rating(67) == "Good"
+    assert health_module.get_onboarding_health_rating(34) == "Fair"
+    assert health_module.get_onboarding_health_rating(0) == (
+        "Needs Attention"
+    )

@@ -275,6 +275,18 @@ The score gives equal weight to:
 
 This score is an onboarding signal, not a complete measurement of code quality.
 
+### 21. 🏷️ Onboarding Health Rating
+
+Provides a human-readable interpretation of the onboarding-health score.
+
+| Score | Rating |
+|---|---|
+| 100 | Excellent |
+| 67–99 | Good |
+| 34–66 | Fair |
+| 0–33 | Needs Attention |
+
+
 ---
 
 ## 🖥️ Example Output
@@ -290,6 +302,7 @@ README:        present
 .gitignore:    present
 Build Config:  present
 Onboarding Health: 83/100
+Onboarding Rating: Good
 Working Tree: clean
 Tests:         present
 License:       present
@@ -815,6 +828,7 @@ RepoPulse returns structured JSON suitable for scripts and future integrations:
   "ci_workflow_present": true,
   "build_config_present": true,
   "onboarding_health_score": 83,
+  "onboarding_health_rating": "Good",
   "working_tree_clean": true,
   "branch": "main",
   "total_commits": 12
@@ -872,11 +886,12 @@ The current test suite covers:
 - Test directory presence detection
 - Build configuration presence detection
 - Onboarding health score calculation
+- Onboarding health rating calculation
 
 Current development state:
 
 ```text
-25 passed
+26 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.
