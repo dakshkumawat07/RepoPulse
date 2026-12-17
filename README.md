@@ -287,6 +287,13 @@ Provides a human-readable interpretation of the onboarding-health score.
 | 0–33 | Needs Attention |
 
 
+### 22. 🔎 Missing Onboarding Signals
+
+Lists the onboarding signals that are missing from the repository.
+
+This makes the onboarding-health score explainable and actionable.
+
+
 ---
 
 ## 🖥️ Example Output
@@ -303,6 +310,7 @@ README:        present
 Build Config:  present
 Onboarding Health: 83/100
 Onboarding Rating: Good
+Missing Signals: License
 Working Tree: clean
 Tests:         present
 License:       present
@@ -829,6 +837,9 @@ RepoPulse returns structured JSON suitable for scripts and future integrations:
   "build_config_present": true,
   "onboarding_health_score": 83,
   "onboarding_health_rating": "Good",
+  "missing_onboarding_signals": [
+  "License"
+],
   "working_tree_clean": true,
   "branch": "main",
   "total_commits": 12
@@ -887,11 +898,13 @@ The current test suite covers:
 - Build configuration presence detection
 - Onboarding health score calculation
 - Onboarding health rating calculation
+- Missing onboarding signal detection
+
 
 Current development state:
 
 ```text
-26 passed
+27 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.

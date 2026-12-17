@@ -29,6 +29,7 @@ from .hotspots import (
 from .health import (
     calculate_onboarding_health_score,
     get_onboarding_health_rating,
+    get_missing_onboarding_signals,
     has_build_config,
     has_ci_workflow,
     has_gitignore,
@@ -142,6 +143,16 @@ def main() -> int:
         onboarding_health_rating = get_onboarding_health_rating(
             onboarding_health_score
         )
+        missing_onboarding_signals = (
+            get_missing_onboarding_signals(
+                readme_present=readme_present,
+                license_present=license_present,
+                ci_workflow_present=ci_workflow_present,
+                gitignore_present=gitignore_present,
+                test_directory_present=test_directory_present,
+                build_config_present=build_config_present,
+            )
+        )
         working_tree_clean = is_working_tree_clean(
             args.repository
         )
@@ -173,6 +184,9 @@ def main() -> int:
                 "build_config_present": build_config_present,
                 "onboarding_health_score": onboarding_health_score,
                 "onboarding_health_rating": onboarding_health_rating,
+                "missing_onboarding_signals": (
+                    missing_onboarding_signals
+                ),
                 "working_tree_clean": working_tree_clean,
                 "branch": branch,
                 "total_commits": commit_count,
@@ -219,6 +233,10 @@ def main() -> int:
             f"Onboarding Health: {onboarding_health_score}/100"
         )
         print(f"Onboarding Rating: {onboarding_health_rating}")
+        missing_signals_text = (
+            ", ".join(missing_onboarding_signals) or "None"
+        )
+        print(f"Missing Signals: {missing_signals_text}")
         working_tree_status = (
             "clean" if working_tree_clean else "dirty"
         )

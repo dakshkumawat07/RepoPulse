@@ -572,3 +572,30 @@ def test_get_onboarding_health_rating():
     assert health_module.get_onboarding_health_rating(0) == (
         "Needs Attention"
     )
+
+def test_get_missing_onboarding_signals():
+    complete_signals = health_module.get_missing_onboarding_signals(
+        readme_present=True,
+        license_present=True,
+        ci_workflow_present=True,
+        gitignore_present=True,
+        test_directory_present=True,
+        build_config_present=True,
+    )
+
+    missing_signals = health_module.get_missing_onboarding_signals(
+        readme_present=True,
+        license_present=False,
+        ci_workflow_present=False,
+        gitignore_present=True,
+        test_directory_present=False,
+        build_config_present=False,
+    )
+
+    assert complete_signals == []
+    assert missing_signals == [
+        "License",
+        "CI workflow",
+        "Test directory",
+        "Build configuration",
+    ]

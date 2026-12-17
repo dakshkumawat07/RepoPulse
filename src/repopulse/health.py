@@ -202,3 +202,34 @@ def get_onboarding_health_rating(score: int) -> str:
         return "Fair"
 
     return "Needs Attention"
+
+
+def get_missing_onboarding_signals(
+    *,
+    readme_present: bool,
+    license_present: bool,
+    ci_workflow_present: bool,
+    gitignore_present: bool,
+    test_directory_present: bool,
+    build_config_present: bool,
+) -> list[str]:
+    """
+    Return the names of onboarding signals missing from a repository.
+
+    Returns:
+        A list of missing signal names in display order.
+    """
+    signals = {
+        "README": readme_present,
+        "License": license_present,
+        "CI workflow": ci_workflow_present,
+        ".gitignore": gitignore_present,
+        "Test directory": test_directory_present,
+        "Build configuration": build_config_present,
+    }
+
+    return [
+        signal_name
+        for signal_name, is_present in signals.items()
+        if not is_present
+    ]
