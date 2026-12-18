@@ -599,3 +599,29 @@ def test_get_missing_onboarding_signals():
         "Test directory",
         "Build configuration",
     ]
+
+
+def test_cli_fail_under_returns_error_for_low_health_score(tmp_path):
+    repository = create_test_repository(tmp_path)
+
+    make_commit(repository, "file.txt", "hello", "initial commit")
+
+    result = subprocess.run(
+        [
+            "python",
+            "-m",
+            "src.repopulse",
+            "analyze",
+            str(repository),
+            "--fail-under",
+            "1",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+    data = json.loads(result.stdout)
+
+    assert result.returncode == 1
+    assert data["onboarding_health_score"] == 0

@@ -899,12 +899,12 @@ The current test suite covers:
 - Onboarding health score calculation
 - Onboarding health rating calculation
 - Missing onboarding signal detection
-
+- Onboarding health CI threshold handling
 
 Current development state:
 
 ```text
-27 passed
+28 passed
 ```
 
 The test suite will continue to grow as new analysis capabilities are introduced.

@@ -55,6 +55,21 @@ def positive_int(value: str) -> int:
     return number
 
 
+def health_score_threshold(value: str) -> int:
+    """Return a valid onboarding-health threshold from 0 to 100."""
+    try:
+        score = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(
+            "must be an integer from 0 to 100"
+        ) from error
+
+    if not 0 <= score <= 100:
+        raise argparse.ArgumentTypeError(
+            "must be an integer from 0 to 100"
+        )
+
+    return score
 
 def create_parser() -> argparse.ArgumentParser:
     """Create the RepoPulse command-line argument parser."""
@@ -96,6 +111,16 @@ def create_parser() -> argparse.ArgumentParser:
         type=positive_int,
         default=5,
         help="Number of recent commits to display (default: 5).",
+    )
+
+    analyze_parser.add_argument(
+        "--fail-under",
+        type=health_score_threshold,
+        metavar="SCORE",
+        help=(
+            "Exit with code 1 when onboarding health "
+            "is below SCORE (0-100)."
+        ),
     )
 
     return parser
@@ -140,6 +165,12 @@ def main() -> int:
                 build_config_present=build_config_present,
             )
         )
+
+        health_score_failed = (
+            args.fail_under is not None
+            and onboarding_health_score < args.fail_under
+        )
+
         onboarding_health_rating = get_onboarding_health_rating(
             onboarding_health_score
         )
@@ -203,6 +234,9 @@ def main() -> int:
             }
 
             print(json.dumps(result, indent=2))
+            if health_score_failed:
+                return 1
+
             return 0
       
 
@@ -318,8 +352,14 @@ def main() -> int:
 
         print()
 
-        return 0
+        if health_score_failed:
+            print(
+                f"Error: onboarding health score is below "
+                f"{args.fail_under}."
+            )
+            return 1
 
-    except RuntimeError as error:
+        return 0
+    except Exception as error:
         print(f"Error: {error}")
         return 1
