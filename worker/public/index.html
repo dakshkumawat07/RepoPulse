@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>RepoPulse — Explainable Repository Analytics</title>
     <meta
       name="description"
@@ -18,13 +18,25 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <!-- Fixed interactive 3D circular globe canvas (scroll-linked) -->
+    <!-- Hairline scroll progress indicator -->
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Fixed interactive 3D circular globe canvas (scroll-linked + orbital text bands) -->
     <div class="globe-stage" aria-hidden="true">
       <canvas id="pulse-globe"></canvas>
       <div class="globe-vignette"></div>
     </div>
 
-    <!-- Subtle top navigation -->
+    <!-- Floating orbital section rail (desktop only) -->
+    <aside class="section-rail" aria-label="Section progress">
+      <a href="#top" class="rail-dot is-active" data-section="top" title="Overview"><span>01</span></a>
+      <a href="#analyzer" class="rail-dot" data-section="analyzer" title="Analyzer"><span>02</span></a>
+      <a href="#pillars" class="rail-dot" data-section="pillars" title="Architecture"><span>03</span></a>
+      <a href="#methodology" class="rail-dot" data-section="methodology" title="Methodology"><span>04</span></a>
+      <a href="#cli" class="rail-dot" data-section="cli" title="CLI"><span>05</span></a>
+    </aside>
+
+    <!-- Full-width floating frosted header -->
     <header class="site-header" id="site-header">
       <nav class="nav-inner" aria-label="Primary navigation">
         <a href="#top" class="brand" aria-label="RepoPulse Home">
@@ -46,380 +58,385 @@
           <a href="#cli">CLI</a>
         </div>
 
-        <a
-          class="nav-cta"
-          href="#analyzer"
-          id="nav-inspect-btn"
-        >
+        <a class="nav-cta" href="#analyzer" id="nav-inspect-btn">
           Inspect repo
         </a>
       </nav>
     </header>
 
-    <main id="top">
-      <!-- HERO -->
-      <section class="hero section-wrap">
-        <div class="hero-content">
-          <p class="eyebrow reveal">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            Explainable Git Engineering Intelligence
-          </p>
+    <main id="top" class="orbital-main">
+      <!-- 01 HERO -->
+      <section class="hero section-wrap" data-orbital-section="top">
+        <div class="orbital-panel hero-panel" data-wrap-intensity="1">
+          <div class="hero-content">
+            <p class="eyebrow">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Explainable Git Engineering Intelligence
+            </p>
 
-          <h1 class="hero-title reveal">
-            Every repository<br />
-            leaves a <em>signal.</em>
-          </h1>
+            <h1 class="hero-title">
+              Every repository<br />
+              leaves a <em>signal.</em>
+            </h1>
 
-          <p class="hero-subtitle reveal">
-            RepoPulse transforms raw Git history into clear, evidence-backed
-            health scores, change hotspots, and churn telemetry — built for
-            engineers who distrust black-box metrics.
-          </p>
+            <p class="hero-subtitle">
+              RepoPulse transforms raw Git history into clear, evidence-backed
+              health scores, change hotspots, and churn telemetry — built for
+              engineers who distrust black-box metrics.
+            </p>
 
-          <form class="hero-search reveal" id="hero-form" autocomplete="off">
-            <div class="search-shell">
-              <span class="search-prefix" aria-hidden="true">github.com/</span>
-              <input
-                type="text"
-                id="repo-input"
-                name="repo"
-                placeholder="owner/repository or paste full URL"
-                aria-label="GitHub repository"
-                spellcheck="false"
-                required
-              />
-              <button type="submit" class="btn-primary" id="analyze-btn">
-                <span class="btn-label">Analyze</span>
-                <span class="btn-spinner" aria-hidden="true"></span>
-              </button>
-            </div>
-            <div class="quick-picks" role="group" aria-label="Example repositories">
-              <span class="quick-label">Try</span>
-              <button type="button" class="chip" data-repo="pallets/flask">pallets/flask</button>
-              <button type="button" class="chip" data-repo="tiangolo/fastapi">tiangolo/fastapi</button>
-              <button type="button" class="chip" data-repo="vitejs/vite">vitejs/vite</button>
-              <button type="button" class="chip" data-repo="cloudflare/workers-sdk">cloudflare/workers-sdk</button>
-            </div>
-          </form>
+            <form class="hero-search" id="hero-form" autocomplete="off">
+              <div class="search-shell">
+                <span class="search-prefix" aria-hidden="true">github.com/</span>
+                <input
+                  type="text"
+                  id="repo-input"
+                  name="repo"
+                  placeholder="owner/repository or paste full URL"
+                  aria-label="GitHub repository"
+                  spellcheck="false"
+                  required
+                />
+                <button type="submit" class="btn-primary" id="analyze-btn">
+                  <span class="btn-label">Analyze</span>
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="quick-picks" role="group" aria-label="Example repositories">
+                <span class="quick-label">Try</span>
+                <button type="button" class="chip" data-repo="dakshkumawat07/RepoPulse">dakshkumawat07/RepoPulse</button>
+                <button type="button" class="chip" data-repo="pallets/flask">pallets/flask</button>
+                <button type="button" class="chip" data-repo="tiangolo/fastapi">tiangolo/fastapi</button>
+                <button type="button" class="chip" data-repo="vitejs/vite">vitejs/vite</button>
+              </div>
+            </form>
 
-          <div class="hero-stats reveal" aria-label="Engine highlights">
-            <div class="stat-item">
-              <span class="stat-num">06</span>
-              <span class="stat-label">Equal-weight signals</span>
-            </div>
-            <div class="stat-divider" aria-hidden="true"></div>
-            <div class="stat-item">
-              <span class="stat-num">100</span>
-              <span class="stat-label">Deterministic score</span>
-            </div>
-            <div class="stat-divider" aria-hidden="true"></div>
-            <div class="stat-item">
-              <span class="stat-num">&lt;50<small>ms</small></span>
-              <span class="stat-label">Cached edge response</span>
+            <div class="hero-stats" aria-label="Engine highlights">
+              <div class="stat-item">
+                <span class="stat-num">06</span>
+                <span class="stat-label">Equal-weight signals</span>
+              </div>
+              <div class="stat-divider" aria-hidden="true"></div>
+              <div class="stat-item">
+                <span class="stat-num">100</span>
+                <span class="stat-label">Deterministic score</span>
+              </div>
+              <div class="stat-divider" aria-hidden="true"></div>
+              <div class="stat-item">
+                <span class="stat-num">&lt;50<small>ms</small></span>
+                <span class="stat-label">Cached edge response</span>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="scroll-cue" aria-hidden="true">
-          <span>Scroll to rotate</span>
+          <span>Scroll to unwrap</span>
           <span class="scroll-line"></span>
         </div>
       </section>
 
-      <!-- LIVE ANALYZER OUTPUT -->
-      <section class="analyzer-section section-wrap" id="analyzer" aria-live="polite">
-        <div class="section-head reveal">
-          <p class="eyebrow">Live Telemetry</p>
-          <h2 class="section-title">Repository Analysis</h2>
-          <p class="section-copy" id="analyzer-hint">
-            Enter any public GitHub repository above to compute its onboarding
-            health score, evidence breakdown, commit velocity, and file hotspots.
-          </p>
-        </div>
-
-        <!-- Inline error banner -->
-        <div class="status-banner is-hidden" id="error-banner" role="alert">
-          <span class="status-dot error"></span>
-          <span id="error-message">Unable to analyze repository.</span>
-        </div>
-
-        <!-- Loading skeleton -->
-        <div class="loading-shell is-hidden" id="loading-shell" aria-label="Analyzing repository">
-          <div class="skel-row">
-            <div class="skel skel-lg"></div>
-            <div class="skel skel-sm"></div>
-          </div>
-          <div class="skel-grid">
-            <div class="skel skel-card"></div>
-            <div class="skel skel-card"></div>
-            <div class="skel skel-card"></div>
-          </div>
-        </div>
-
-        <!-- Empty prompt card -->
-        <div class="empty-card reveal" id="empty-state">
-          <div class="empty-inner">
-            <span class="mono-tag">READY</span>
-            <h3>Drag the globe. Or inspect a codebase.</h3>
-            <p>
-              Every check is transparent: you see the exact file, rule, weight,
-              and known limitation behind each number.
-            </p>
-            <button type="button" class="btn-ghost" data-demo="pallets/flask">
-              Run sample on pallets/flask →
-            </button>
-          </div>
-        </div>
-
-        <!-- Full Results Dashboard -->
-        <div class="results-shell is-hidden" id="results-shell">
-          <!-- Meta Header Bar -->
-          <div class="repo-meta-bar surface-card">
-            <div class="repo-identity">
-              <div class="repo-title-row">
-                <a id="res-repo-link" href="#" target="_blank" rel="noopener noreferrer" class="repo-name">
-                  owner/repo
-                </a>
-                <span class="pill" id="res-branch">main</span>
-                <span class="pill pill-muted" id="res-lang">Python</span>
-                <span class="pill pill-cache" id="res-cache">LIVE</span>
-              </div>
-              <p class="repo-desc" id="res-desc"></p>
-            </div>
-            <div class="repo-metrics">
-              <div class="mini-metric">
-                <span class="mini-val" id="res-stars">—</span>
-                <span class="mini-key">Stars</span>
-              </div>
-              <div class="mini-metric">
-                <span class="mini-val" id="res-forks">—</span>
-                <span class="mini-key">Forks</span>
-              </div>
-              <div class="mini-metric">
-                <span class="mini-val" id="res-issues">—</span>
-                <span class="mini-key">Issues</span>
-              </div>
-              <div class="mini-metric">
-                <span class="mini-val" id="res-latency">—</span>
-                <span class="mini-key">Latency</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Score + 6 Signals -->
-          <div class="score-grid">
-            <div class="surface-card gauge-card">
-              <div class="card-kicker">Onboarding Health</div>
-              <div class="gauge-wrap">
-                <svg class="gauge-svg" viewBox="0 0 180 180" role="img" aria-label="Onboarding health score gauge">
-                  <circle class="gauge-track" cx="90" cy="90" r="74" />
-                  <circle class="gauge-fill" id="gauge-fill" cx="90" cy="90" r="74" />
-                </svg>
-                <div class="gauge-center">
-                  <span class="gauge-score" id="res-score">0</span>
-                  <span class="gauge-max">/ 100</span>
-                </div>
-              </div>
-              <div class="rating-pill" id="res-rating">—</div>
-              <p class="missing-summary" id="res-missing-summary"></p>
-            </div>
-
-            <div class="surface-card signals-card">
-              <div class="card-header-row">
-                <div>
-                  <div class="card-kicker">Evidence Breakdown</div>
-                  <h3 class="card-title">Six equal-weight repository signals</h3>
-                </div>
-                <span class="mono-tag">16.7% EACH</span>
-              </div>
-              <div class="signals-grid" id="res-signals"></div>
-            </div>
-          </div>
-
-          <!-- Activity + Contributors -->
-          <div class="two-col-grid">
-            <div class="surface-card">
-              <div class="card-header-row">
-                <div>
-                  <div class="card-kicker">Velocity</div>
-                  <h3 class="card-title">Commit activity</h3>
-                </div>
-                <span class="mono-tag" id="res-commit-window">LATEST 30</span>
-              </div>
-              <div class="bar-chart" id="res-activity-chart" aria-label="Commit activity chart"></div>
-            </div>
-
-            <div class="surface-card">
-              <div class="card-header-row">
-                <div>
-                  <div class="card-kicker">People</div>
-                  <h3 class="card-title">Contributor distribution</h3>
-                </div>
-                <span class="mono-tag" id="res-contrib-count">0 AUTHORS</span>
-              </div>
-              <div class="contrib-list" id="res-contributors"></div>
-            </div>
-          </div>
-
-          <!-- Change Hotspots & Code Churn -->
-          <div class="surface-card">
-            <div class="card-header-row">
-              <div>
-                <div class="card-kicker">Code Evolution</div>
-                <h3 class="card-title">Change hotspots &amp; churn</h3>
-              </div>
-              <span class="mono-tag" id="res-hotspot-sample">SAMPLED DIFFS</span>
-            </div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>File path</th>
-                    <th class="num">Changes</th>
-                    <th class="num">Churn</th>
-                    <th>Balance (+ / −)</th>
-                  </tr>
-                </thead>
-                <tbody id="res-hotspots"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Recent Commits + JSON Inspector -->
-          <div class="two-col-grid">
-            <div class="surface-card">
-              <div class="card-header-row">
-                <div>
-                  <div class="card-kicker">Timeline</div>
-                  <h3 class="card-title">Recent commits</h3>
-                </div>
-                <span class="mono-tag">METADATA</span>
-              </div>
-              <ul class="commit-list" id="res-commits"></ul>
-            </div>
-
-            <div class="surface-card json-card">
-              <div class="card-header-row">
-                <div>
-                  <div class="card-kicker">Machine Readable</div>
-                  <h3 class="card-title">Raw JSON report</h3>
-                </div>
-                <div class="json-actions">
-                  <button type="button" class="btn-xs" id="copy-json-btn">Copy</button>
-                  <button type="button" class="btn-xs" id="download-json-btn">Download</button>
-                </div>
-              </div>
-              <pre class="json-pre" id="res-json"></pre>
-            </div>
-          </div>
-
-          <!-- Explainability Limitations -->
-          <div class="surface-card limitations-card">
-            <div class="card-kicker">Interpretation &amp; Limitations</div>
-            <ul id="res-limitations" class="limitations-list"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- APPLE-STYLE EDITORIAL PILLARS -->
-      <section class="pillars-section section-wrap" id="pillars">
-        <div class="section-head reveal">
-          <p class="eyebrow">Design Philosophy</p>
-          <h2 class="section-title">Built to explain,<br />never to obscure.</h2>
-        </div>
-
-        <div class="pillars-grid">
-          <article class="pillar-card reveal">
-            <span class="pillar-index">01</span>
-            <h3>Evidence before numbers.</h3>
-            <p>
-              A score without proof is noise. Every onboarding signal reports
-              its exact rule, weight, and presence so teams know precisely what
-              to fix — and why.
-            </p>
-          </article>
-
-          <article class="pillar-card reveal">
-            <span class="pillar-index">02</span>
-            <h3>Hotspots with context.</h3>
-            <p>
-              High churn does not automatically mean poor engineering. RepoPulse
-              surfaces file frequency alongside additions and deletions so
-              reviewers investigate with clarity.
-            </p>
-          </article>
-
-          <article class="pillar-card reveal">
-            <span class="pillar-index">03</span>
-            <h3>Edge speed. Local trust.</h3>
-            <p>
-              Run the Python CLI offline in CI with <code>--fail-under</code>
-              gates, or inspect any public GitHub repository globally on
-              Cloudflare Workers with 5-minute edge caching.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <!-- METHODOLOGY -->
-      <section class="methodology-section section-wrap" id="methodology">
-        <div class="surface-card method-card reveal">
-          <div class="method-left">
-            <p class="eyebrow">Formula</p>
-            <h2>Transparent scoring.</h2>
-            <p class="section-copy">
-              Every repository is evaluated against six equal-weight structural
-              conventions. No hidden ML weights. No vendor lock-in.
+      <!-- 02 LIVE ANALYZER OUTPUT -->
+      <section class="analyzer-section section-wrap" id="analyzer" data-orbital-section="analyzer" aria-live="polite">
+        <div class="orbital-panel" data-wrap-intensity="0.85">
+          <div class="section-head">
+            <p class="eyebrow">02 · Live Telemetry</p>
+            <h2 class="section-title">Repository Analysis</h2>
+            <p class="section-copy" id="analyzer-hint">
+              Enter any public GitHub repository above to compute its onboarding
+              health score, evidence breakdown, commit velocity, and file hotspots.
             </p>
           </div>
-          <div class="method-right">
-            <div class="formula-box">
-              <code>score = round((present_signals / 6) × 100)</code>
+
+          <!-- Inline error banner -->
+          <div class="status-banner is-hidden" id="error-banner" role="alert">
+            <span class="status-dot error"></span>
+            <span id="error-message">Unable to analyze repository.</span>
+          </div>
+
+          <!-- Loading skeleton -->
+          <div class="loading-shell is-hidden" id="loading-shell" aria-label="Analyzing repository">
+            <div class="skel-row">
+              <div class="skel skel-lg"></div>
+              <div class="skel skel-sm"></div>
             </div>
-            <div class="band-list">
-              <div class="band-row">
-                <span class="band-dot excellent"></span>
-                <span class="band-name">Excellent</span>
-                <span class="band-range">100</span>
+            <div class="skel-grid">
+              <div class="skel skel-card"></div>
+              <div class="skel skel-card"></div>
+              <div class="skel skel-card"></div>
+            </div>
+          </div>
+
+          <!-- Empty prompt card -->
+          <div class="empty-card" id="empty-state" data-arc-card="0">
+            <div class="empty-inner">
+              <span class="mono-tag">READY</span>
+              <h3>Drag the globe. Or inspect a codebase.</h3>
+              <p>
+                Every check is transparent: you see the exact file, rule, weight,
+                and known limitation behind each number.
+              </p>
+              <button type="button" class="btn-ghost" data-demo="pallets/flask">
+                Run sample on pallets/flask →
+              </button>
+            </div>
+          </div>
+
+          <!-- Full Results Dashboard -->
+          <div class="results-shell is-hidden" id="results-shell">
+            <!-- Meta Header Bar -->
+            <div class="repo-meta-bar surface-card" data-arc-card="0">
+              <div class="repo-identity">
+                <div class="repo-title-row">
+                  <a id="res-repo-link" href="#" target="_blank" rel="noopener noreferrer" class="repo-name">
+                    owner/repo
+                  </a>
+                  <span class="pill" id="res-branch">main</span>
+                  <span class="pill pill-muted" id="res-lang">Python</span>
+                  <span class="pill pill-cache" id="res-cache">LIVE</span>
+                </div>
+                <p class="repo-desc" id="res-desc"></p>
               </div>
-              <div class="band-row">
-                <span class="band-dot good"></span>
-                <span class="band-name">Good</span>
-                <span class="band-range">67 – 99</span>
+              <div class="repo-metrics">
+                <div class="mini-metric">
+                  <span class="mini-val" id="res-stars">—</span>
+                  <span class="mini-key">Stars</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-val" id="res-forks">—</span>
+                  <span class="mini-key">Forks</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-val" id="res-issues">—</span>
+                  <span class="mini-key">Issues</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-val" id="res-latency">—</span>
+                  <span class="mini-key">Latency</span>
+                </div>
               </div>
-              <div class="band-row">
-                <span class="band-dot fair"></span>
-                <span class="band-name">Fair</span>
-                <span class="band-range">34 – 66</span>
+            </div>
+
+            <!-- Score + 6 Signals -->
+            <div class="score-grid">
+              <div class="surface-card gauge-card" data-arc-card="-1">
+                <div class="card-kicker">Onboarding Health</div>
+                <div class="gauge-wrap">
+                  <svg class="gauge-svg" viewBox="0 0 180 180" role="img" aria-label="Onboarding health score gauge">
+                    <circle class="gauge-track" cx="90" cy="90" r="74" />
+                    <circle class="gauge-fill" id="gauge-fill" cx="90" cy="90" r="74" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="gauge-score" id="res-score">0</span>
+                    <span class="gauge-max">/ 100</span>
+                  </div>
+                </div>
+                <div class="rating-pill" id="res-rating">—</div>
+                <p class="missing-summary" id="res-missing-summary"></p>
               </div>
-              <div class="band-row">
-                <span class="band-dot attention"></span>
-                <span class="band-name">Needs Attention</span>
-                <span class="band-range">0 – 33</span>
+
+              <div class="surface-card signals-card" data-arc-card="1">
+                <div class="card-header-row">
+                  <div>
+                    <div class="card-kicker">Evidence Breakdown</div>
+                    <h3 class="card-title">Six equal-weight repository signals</h3>
+                  </div>
+                  <span class="mono-tag">16.7% EACH</span>
+                </div>
+                <div class="signals-grid" id="res-signals"></div>
               </div>
+            </div>
+
+            <!-- Activity + Contributors -->
+            <div class="two-col-grid">
+              <div class="surface-card" data-arc-card="-1">
+                <div class="card-header-row">
+                  <div>
+                    <div class="card-kicker">Velocity</div>
+                    <h3 class="card-title">Commit activity</h3>
+                  </div>
+                  <span class="mono-tag" id="res-commit-window">LATEST 30</span>
+                </div>
+                <div class="bar-chart" id="res-activity-chart" aria-label="Commit activity chart"></div>
+              </div>
+
+              <div class="surface-card" data-arc-card="1">
+                <div class="card-header-row">
+                  <div>
+                    <div class="card-kicker">People</div>
+                    <h3 class="card-title">Contributor distribution</h3>
+                  </div>
+                  <span class="mono-tag" id="res-contrib-count">0 AUTHORS</span>
+                </div>
+                <div class="contrib-list" id="res-contributors"></div>
+              </div>
+            </div>
+
+            <!-- Change Hotspots & Code Churn -->
+            <div class="surface-card" data-arc-card="0">
+              <div class="card-header-row">
+                <div>
+                  <div class="card-kicker">Code Evolution</div>
+                  <h3 class="card-title">Change hotspots &amp; churn</h3>
+                </div>
+                <span class="mono-tag" id="res-hotspot-sample">SAMPLED DIFFS</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>File path</th>
+                      <th class="num">Changes</th>
+                      <th class="num">Churn</th>
+                      <th>Balance (+ / −)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="res-hotspots"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Recent Commits + JSON Inspector -->
+            <div class="two-col-grid">
+              <div class="surface-card" data-arc-card="-1">
+                <div class="card-header-row">
+                  <div>
+                    <div class="card-kicker">Timeline</div>
+                    <h3 class="card-title">Recent commits</h3>
+                  </div>
+                  <span class="mono-tag">METADATA</span>
+                </div>
+                <ul class="commit-list" id="res-commits"></ul>
+              </div>
+
+              <div class="surface-card json-card" data-arc-card="1">
+                <div class="card-header-row">
+                  <div>
+                    <div class="card-kicker">Machine Readable</div>
+                    <h3 class="card-title">Raw JSON report</h3>
+                  </div>
+                  <div class="json-actions">
+                    <button type="button" class="btn-xs" id="copy-json-btn">Copy</button>
+                    <button type="button" class="btn-xs" id="download-json-btn">Download</button>
+                  </div>
+                </div>
+                <pre class="json-pre" id="res-json"></pre>
+              </div>
+            </div>
+
+            <!-- Explainability Limitations -->
+            <div class="surface-card limitations-card" data-arc-card="0">
+              <div class="card-kicker">Interpretation &amp; Limitations</div>
+              <ul id="res-limitations" class="limitations-list"></ul>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- CLI SECTION -->
-      <section class="cli-section section-wrap" id="cli">
-        <div class="cli-layout reveal">
-          <div>
-            <p class="eyebrow">Local Engine</p>
-            <h2 class="section-title">Also a crisp Python CLI.</h2>
-            <p class="section-copy">
-              Use the exact same scoring logic inside GitHub Actions or local
-              worktrees. Fail builds cleanly when onboarding health drops below
-              your team's threshold.
-            </p>
+      <!-- 03 EDITORIAL PILLARS (fanned symmetrically around the globe curve) -->
+      <section class="pillars-section section-wrap" id="pillars" data-orbital-section="pillars">
+        <div class="orbital-panel" data-wrap-intensity="1">
+          <div class="section-head">
+            <p class="eyebrow">03 · Design Philosophy</p>
+            <h2 class="section-title">Built to explain,<br />never to obscure.</h2>
           </div>
-          <div class="terminal-card">
-            <div class="term-bar">
-              <span class="term-dots"><i></i><i></i><i></i></span>
-              <span class="term-title">zsh — repopulse</span>
+
+          <div class="pillars-grid">
+            <article class="pillar-card" data-arc-card="-1">
+              <span class="pillar-index">01</span>
+              <h3>Evidence before numbers.</h3>
+              <p>
+                A score without proof is noise. Every onboarding signal reports
+                its exact rule, weight, and presence so teams know precisely what
+                to fix — and why.
+              </p>
+            </article>
+
+            <article class="pillar-card" data-arc-card="0">
+              <span class="pillar-index">02</span>
+              <h3>Hotspots with context.</h3>
+              <p>
+                High churn does not automatically mean poor engineering. RepoPulse
+                surfaces file frequency alongside additions and deletions so
+                reviewers investigate with clarity.
+              </p>
+            </article>
+
+            <article class="pillar-card" data-arc-card="1">
+              <span class="pillar-index">03</span>
+              <h3>Edge speed. Local trust.</h3>
+              <p>
+                Run the Python CLI offline in CI with <code>--fail-under</code>
+                gates, or inspect any public GitHub repository globally on
+                Cloudflare Workers with 5-minute edge caching.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 METHODOLOGY -->
+      <section class="methodology-section section-wrap" id="methodology" data-orbital-section="methodology">
+        <div class="orbital-panel" data-wrap-intensity="0.95">
+          <div class="surface-card method-card" data-arc-card="0">
+            <div class="method-left">
+              <p class="eyebrow">04 · Formula</p>
+              <h2>Transparent scoring.</h2>
+              <p class="section-copy">
+                Every repository is evaluated against six equal-weight structural
+                conventions. No hidden ML weights. No vendor lock-in.
+              </p>
             </div>
-            <pre class="term-body"><code><span class="t-prompt">$</span> repopulse . --json --fail-under 80
+            <div class="method-right">
+              <div class="formula-box">
+                <code>score = round((present_signals / 6) × 100)</code>
+              </div>
+              <div class="band-list">
+                <div class="band-row">
+                  <span class="band-dot excellent"></span>
+                  <span class="band-name">Excellent</span>
+                  <span class="band-range">100</span>
+                </div>
+                <div class="band-row">
+                  <span class="band-dot good"></span>
+                  <span class="band-name">Good</span>
+                  <span class="band-range">67 – 99</span>
+                </div>
+                <div class="band-row">
+                  <span class="band-dot fair"></span>
+                  <span class="band-name">Fair</span>
+                  <span class="band-range">34 – 66</span>
+                </div>
+                <div class="band-row">
+                  <span class="band-dot attention"></span>
+                  <span class="band-name">Needs Attention</span>
+                  <span class="band-range">0 – 33</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 CLI SECTION -->
+      <section class="cli-section section-wrap" id="cli" data-orbital-section="cli">
+        <div class="orbital-panel" data-wrap-intensity="0.9">
+          <div class="cli-layout">
+            <div class="cli-copy" data-arc-card="-1">
+              <p class="eyebrow">05 · Local Engine</p>
+              <h2 class="section-title">Also a crisp Python CLI.</h2>
+              <p class="section-copy">
+                Use the exact same scoring logic inside GitHub Actions or local
+                worktrees. Fail builds cleanly when onboarding health drops below
+                your team's threshold.
+              </p>
+            </div>
+            <div class="terminal-card" data-arc-card="1">
+              <div class="term-bar">
+                <span class="term-dots"><i></i><i></i><i></i></span>
+                <span class="term-title">zsh — repopulse</span>
+              </div>
+              <pre class="term-body"><code><span class="t-prompt">$</span> repopulse . --json --fail-under 80
 
 <span class="t-dim">{</span>
   <span class="t-key">"onboarding_health_score"</span>: <span class="t-num">100</span>,
@@ -428,6 +445,7 @@
   <span class="t-key">"working_tree_clean"</span>: <span class="t-bool">true</span>,
   <span class="t-key">"branch"</span>: <span class="t-str">"main"</span>
 <span class="t-dim">}</span></code></pre>
+            </div>
           </div>
         </div>
       </section>

@@ -1,52 +1,47 @@
 /* ──────────────────────────────────────────────────────────
-   RepoPulse — Interactive 3D Circular Globe + Live UI Engine
+   RepoPulse — Pure 3D Circular Globe + True Spherical
+   Revolution Scroll Physics (delta-time damped 60–144fps)
    ────────────────────────────────────────────────────────── */
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 ).matches;
 
-// ── 1. Responsive 3D Circular Globe (Scroll + Drag + Data) ──
+const isMobileViewport = () => window.innerWidth <= 960;
+
+// ── 1. Pure Sculptural 3D Circular Globe (No Text Rings) ───
 class PulseGlobe {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
+    this.ctx = canvas.getContext("2d", { alpha: true });
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     this.width = 0;
     this.height = 0;
 
-    // Rotation state
-    this.rotY = 0.4;
-    this.rotX = 0.24;
-    this.targetRotY = 0.4;
-    this.targetRotX = 0.24;
-    this.autoSpeed = prefersReducedMotion ? 0 : 0.0022;
+    this.rotY = 0.35;
+    this.rotX = 0.2;
+    this.targetRotY = 0.35;
+    this.targetRotX = 0.2;
+    this.autoSpeed = prefersReducedMotion ? 0 : 0.00014; // rad/ms
 
-    // Scroll choreography state
     this.scrollProgress = 0;
     this.smoothScroll = 0;
 
-    // Pointer interaction
     this.dragging = false;
     this.lastX = 0;
     this.lastY = 0;
     this.velocityY = 0;
 
-    // Data-reactive accent color (updated when a repo is analyzed)
-    this.accentRgb = [255, 90, 31]; // Signal Vermilion default
-    this.activeRatio = 0.2;
+    this.accentRgb = [255, 90, 31];
+    this.activeRatio = 0.25;
 
-    // Fibonacci lattice points
-    this.points = this.buildFibonacciSphere(280);
-    // Meridian arcs / orbital hotspots
-    this.nodes = this.buildHotspotNodes(14);
+    this.points = this.buildFibonacciSphere(320);
+    this.nodes = this.buildHotspotNodes(16);
     this.arcs = this.buildArcs(this.nodes);
 
     this.resize();
     this.bindEvents();
-    this.loop = this.loop.bind(this);
-    requestAnimationFrame(this.loop);
   }
 
   buildFibonacciSphere(count) {
@@ -54,14 +49,9 @@ class PulseGlobe {
     const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < count; i++) {
       const y = 1 - (i / (count - 1)) * 2;
-      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
       const theta = golden * i;
-      pts.push({
-        x: Math.cos(theta) * radiusAtY,
-        y,
-        z: Math.sin(theta) * radiusAtY,
-        seed: (i * 1.37) % (Math.PI * 2),
-      });
+      pts.push({ x: Math.cos(theta) * r, y, z: Math.sin(theta) * r });
     }
     return pts;
   }
@@ -73,12 +63,7 @@ class PulseGlobe {
       const y = 0.85 - (i / (count - 1)) * 1.7;
       const r = Math.sqrt(Math.max(0, 1 - y * y));
       const theta = golden * i * 3.1;
-      nodes.push({
-        x: Math.cos(theta) * r,
-        y,
-        z: Math.sin(theta) * r,
-        phase: i * 0.85,
-      });
+      nodes.push({ x: Math.cos(theta) * r, y, z: Math.sin(theta) * r, phase: i * 0.85 });
     }
     return nodes;
   }
@@ -92,16 +77,11 @@ class PulseGlobe {
   }
 
   setHealthTheme(score) {
-    if (score === 100) {
-      this.accentRgb = [48, 209, 88]; // Excellent
-    } else if (score >= 67) {
-      this.accentRgb = [168, 217, 108]; // Good
-    } else if (score >= 34) {
-      this.accentRgb = [255, 159, 10]; // Fair
-    } else {
-      this.accentRgb = [255, 69, 58]; // Needs Attention
-    }
-    this.activeRatio = Math.max(0.18, Math.min(1, score / 100));
+    if (score === 100) this.accentRgb = [48, 209, 88];
+    else if (score >= 67) this.accentRgb = [168, 217, 108];
+    else if (score >= 34) this.accentRgb = [255, 159, 10];
+    else this.accentRgb = [255, 69, 58];
+    this.activeRatio = Math.max(0.2, Math.min(1, score / 100));
   }
 
   resize() {
@@ -112,19 +92,8 @@ class PulseGlobe {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  updateScroll() {
-    const maxScroll = Math.max(
-      1,
-      document.documentElement.scrollHeight - window.innerHeight
-    );
-    this.scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-  }
-
   bindEvents() {
     window.addEventListener("resize", () => this.resize(), { passive: true });
-    window.addEventListener("scroll", () => this.updateScroll(), {
-      passive: true,
-    });
 
     this.canvas.addEventListener("pointerdown", (e) => {
       this.dragging = true;
@@ -139,10 +108,7 @@ class PulseGlobe {
       this.lastX = e.clientX;
       this.lastY = e.clientY;
       this.targetRotY += dx * 0.0055;
-      this.targetRotX = Math.max(
-        -1.05,
-        Math.min(1.05, this.targetRotX + dy * 0.004)
-      );
+      this.targetRotX = Math.max(-1.05, Math.min(1.05, this.targetRotX + dy * 0.004));
       this.velocityY = dx * 0.0005;
     });
 
@@ -152,14 +118,11 @@ class PulseGlobe {
   }
 
   project(p, cx, cy, R, cosY, sinY, cosX, sinX) {
-    // Rotate Y
     const x1 = p.x * cosY - p.z * sinY;
     const z1 = p.z * cosY + p.x * sinY;
-    // Rotate X
     const y2 = p.y * cosX - z1 * sinX;
     const z2 = z1 * cosX + p.y * sinX;
-
-    const perspective = 3.2 / (3.2 - z2 * 0.65);
+    const perspective = 3.1 / (3.1 - z2 * 0.72);
     return {
       sx: cx + x1 * R * perspective,
       sy: cy + y2 * R * perspective,
@@ -168,33 +131,31 @@ class PulseGlobe {
     };
   }
 
-  draw(time) {
+  render(time, dt, scrollProgress) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Smooth scroll interpolation
-    this.smoothScroll += (this.scrollProgress - this.smoothScroll) * 0.07;
+    // Frame-rate independent exponential smoothing
+    const smoothK = 1 - Math.exp(-dt * 0.0085);
+    this.smoothScroll += (scrollProgress - this.smoothScroll) * smoothK;
 
     if (!this.dragging) {
-      this.targetRotY += this.autoSpeed + this.velocityY;
-      this.velocityY *= 0.94;
+      this.targetRotY += this.autoSpeed * dt + this.velocityY;
+      this.velocityY *= Math.pow(0.92, dt / 16.67);
     }
 
-    // Add scroll-linked orbital rotation & tilt
-    const scrollRotY = this.smoothScroll * Math.PI * 2.2;
-    const scrollRotX = Math.sin(this.smoothScroll * Math.PI) * 0.35;
+    // Globe revolves smoothly in lockstep with the page scroll
+    const scrollRotY = this.smoothScroll * Math.PI * 2.6;
+    const scrollRotX = Math.sin(this.smoothScroll * Math.PI * 1.4) * 0.34;
 
-    this.rotY += (this.targetRotY + scrollRotY - this.rotY) * 0.08;
-    this.rotX += (this.targetRotX + scrollRotX - this.rotX) * 0.08;
+    const rotK = 1 - Math.exp(-dt * 0.009);
+    this.rotY += (this.targetRotY + scrollRotY - this.rotY) * rotK;
+    this.rotX += (this.targetRotX + scrollRotX - this.rotX) * rotK;
 
-    const baseR = Math.min(this.width, this.height) * 0.36;
-    // Subtle circular choreography on scroll: hero center → analyzer right drift → calm settle
-    const wave = Math.sin(this.smoothScroll * Math.PI);
-    const R = baseR * (1 + wave * 0.14);
-    const cx =
-      this.width * 0.5 +
-      (this.width > 900 ? wave * (this.width * 0.17) : 0);
-    const cy = this.height * 0.5 - wave * (this.height * 0.03);
+    const minDim = Math.min(this.width, this.height);
+    const R = (isMobileViewport() ? minDim * 0.39 : minDim * 0.4) * (1 + Math.sin(this.smoothScroll * Math.PI) * 0.08);
+    const cx = this.width * 0.5;
+    const cy = this.height * 0.5;
 
     const cosY = Math.cos(this.rotY);
     const sinY = Math.sin(this.rotY);
@@ -202,39 +163,28 @@ class PulseGlobe {
     const sinX = Math.sin(this.rotX);
     const [ar, ag, ab] = this.accentRgb;
 
-    // 1. Subtle atmospheric rim glow
-    const rimGrad = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.18);
-    rimGrad.addColorStop(0, "rgba(244, 242, 237, 0.02)");
-    rimGrad.addColorStop(0.76, `rgba(${ar}, ${ag}, ${ab}, 0.055)`);
+    // Atmospheric rim glow
+    const rimGrad = ctx.createRadialGradient(cx, cy, R * 0.52, cx, cy, R * 1.24);
+    rimGrad.addColorStop(0, "rgba(244, 242, 237, 0.015)");
+    rimGrad.addColorStop(0.76, `rgba(${ar}, ${ag}, ${ab}, 0.06)`);
     rimGrad.addColorStop(1, "rgba(9, 9, 11, 0)");
     ctx.fillStyle = rimGrad;
     ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2);
+    ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Outer circular precision ring (Apple Watch / Pro hardware feel)
-    ctx.save();
-    ctx.strokeStyle = "rgba(244, 242, 237, 0.09)";
+    // Precision outer circular bezel
+    ctx.strokeStyle = "rgba(244, 242, 237, 0.085)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(cx, cy, R * 1.03, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Equatorial rotating orbital ring
-    ctx.translate(cx, cy);
-    ctx.rotate(this.rotX * 0.35 - 0.18);
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.2)`;
-    ctx.setLineDash([4, 10]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, R * 1.24, R * 0.27, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. Meridian latitude lines
+    // Clean meridian grid lines
     ctx.strokeStyle = "rgba(244, 242, 237, 0.045)";
     ctx.lineWidth = 0.8;
-    for (let m = 0; m < 6; m++) {
-      const angle = (m / 6) * Math.PI;
+    for (let m = 0; m < 8; m++) {
+      const angle = (m / 8) * Math.PI;
       ctx.beginPath();
       for (let s = 0; s <= 40; s++) {
         const phi = (s / 40) * Math.PI * 2;
@@ -250,19 +200,17 @@ class PulseGlobe {
       ctx.stroke();
     }
 
-    // 4. Curved telemetry arcs between hotspot nodes
+    // Telemetry arcs
     ctx.lineWidth = 1;
     for (const [a, b] of this.arcs) {
       const pa = this.project(a, cx, cy, R, cosY, sinY, cosX, sinX);
       const pb = this.project(b, cx, cy, R, cosY, sinY, cosX, sinX);
       if (pa.z < -0.35 && pb.z < -0.35) continue;
-
-      const mx = (a.x + b.x) * 0.62;
-      const my = (a.y + b.y) * 0.62;
-      const mz = (a.z + b.z) * 0.62;
-      const pm = this.project({ x: mx, y: my, z: mz }, cx, cy, R, cosY, sinY, cosX, sinX);
-      const alpha = Math.max(0.05, Math.min(0.45, ((pa.z + pb.z) / 2 + 1) * 0.24));
-
+      const pm = this.project(
+        { x: (a.x + b.x) * 0.64, y: (a.y + b.y) * 0.64, z: (a.z + b.z) * 0.64 },
+        cx, cy, R, cosY, sinY, cosX, sinX
+      );
+      const alpha = Math.max(0.05, Math.min(0.42, ((pa.z + pb.z) / 2 + 1) * 0.22));
       ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${alpha})`;
       ctx.beginPath();
       ctx.moveTo(pa.sx, pa.sy);
@@ -270,10 +218,10 @@ class PulseGlobe {
       ctx.stroke();
     }
 
-    // 5. Fibonacci sphere points
+    // Fibonacci sphere points
     for (const pt of this.points) {
       const pr = this.project(pt, cx, cy, R, cosY, sinY, cosX, sinX);
-      const depth = (pr.z + 1) * 0.5; // 0 back -> 1 front
+      const depth = (pr.z + 1) * 0.5;
       const size = 0.8 + depth * 1.45;
       const alpha = 0.08 + depth * 0.48;
       ctx.fillStyle = `rgba(244, 242, 237, ${alpha.toFixed(3)})`;
@@ -282,67 +230,222 @@ class PulseGlobe {
       ctx.fill();
     }
 
-    // 6. Pulsing signal nodes
-    const activeCount = Math.max(2, Math.round(this.nodes.length * this.activeRatio));
+    // Pulsing signal nodes
+    const activeCount = Math.max(3, Math.round(this.nodes.length * this.activeRatio));
     this.nodes.forEach((node, idx) => {
       const pr = this.project(node, cx, cy, R, cosY, sinY, cosX, sinX);
       if (pr.z < -0.2) return;
       const pulse = 0.5 + 0.5 * Math.sin(time * 0.003 + node.phase);
-      const isActive = idx < activeCount;
-
-      if (isActive) {
+      if (idx < activeCount) {
         ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(0.18 + pulse * 0.22).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(pr.sx, pr.sy, 6 + pulse * 5, 0, Math.PI * 2);
+        ctx.arc(pr.sx, pr.sy, 6 + pulse * 4.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, 0.95)`;
         ctx.beginPath();
         ctx.arc(pr.sx, pr.sy, 2.6, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillStyle = "rgba(244, 242, 237, 0.35)";
+        ctx.fillStyle = "rgba(244, 242, 237, 0.34)";
         ctx.beginPath();
         ctx.arc(pr.sx, pr.sy, 2, 0, Math.PI * 2);
         ctx.fill();
       }
     });
   }
+}
 
-  loop(time) {
-    this.draw(time);
-    requestAnimationFrame(this.loop);
+// ── 2. Unified Smooth Spherical Revolution Engine ───────────
+// Single delta-time rAF loop driving BOTH globe & page bend
+// so the entire website feels mounted on the sphere surface.
+class SphericalStageEngine {
+  constructor(globe) {
+    this.globe = globe;
+    this.panels = [...document.querySelectorAll(".orbital-panel")];
+    this.arcCards = [...document.querySelectorAll("[data-arc-card]")];
+    this.sections = [...document.querySelectorAll("[data-orbital-section]")];
+    this.railDots = [...document.querySelectorAll(".rail-dot")];
+    this.progressBar = document.getElementById("scroll-progress");
+    this.header = document.getElementById("site-header");
+
+    this.smoothScrollY = window.scrollY;
+    this.lastTime = performance.now();
+    this.vh = window.innerHeight;
+    this.maxScroll = 1;
+    this.sectionCenters = [];
+    this.sectionHeights = [];
+    this.cardCenters = [];
+
+    this.measure();
+    window.addEventListener("resize", () => this.measure(), { passive: true });
+
+    // Re-measure cleanly whenever dynamic analyzer content resizes the page
+    this.resizeObserver = new ResizeObserver(() => this.measure());
+    this.resizeObserver.observe(document.body);
+
+    this.tick = this.tick.bind(this);
+    requestAnimationFrame(this.tick);
+  }
+
+  measure() {
+    this.vh = window.innerHeight;
+    this.maxScroll = Math.max(1, document.documentElement.scrollHeight - this.vh);
+
+    this.sectionCenters = this.sections.map((sec) => {
+      const top = sec.offsetTop;
+      return top + sec.offsetHeight * 0.5;
+    });
+    this.sectionHeights = this.sections.map((sec) => sec.offsetHeight);
+
+    this.cardCenters = this.arcCards.map((card) => {
+      const rect = card.getBoundingClientRect();
+      return rect.top + window.scrollY + rect.height * 0.5;
+    });
+  }
+
+  clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  tick(now) {
+    const dt = Math.min(50, Math.max(1, now - this.lastTime));
+    this.lastTime = now;
+
+    // Smoothly damp scroll position for silkier motion on mouse wheels & trackpads
+    const targetY = window.scrollY;
+    const damp = 1 - Math.exp(-dt * 0.0115);
+    this.smoothScrollY += (targetY - this.smoothScrollY) * damp;
+    if (Math.abs(targetY - this.smoothScrollY) < 0.08) {
+      this.smoothScrollY = targetY;
+    }
+
+    const progress = this.clamp(this.smoothScrollY / this.maxScroll, 0, 1);
+
+    // 1. Render 3D globe in exact lockstep with damped scroll
+    this.globe?.render(now, dt, progress);
+
+    // 2. Top progress hairline + header border state
+    if (this.progressBar) {
+      this.progressBar.style.width = `${(progress * 100).toFixed(2)}%`;
+    }
+    this.header?.classList.toggle("is-scrolled", targetY > 36);
+
+    const viewCenter = this.smoothScrollY + this.vh * 0.5;
+
+    // 3. Highlight active section in orbital rail
+    let activeIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < this.sectionCenters.length; i++) {
+      const d = Math.abs(this.sectionCenters[i] - viewCenter);
+      if (d < bestDist) {
+        bestDist = d;
+        activeIdx = i;
+      }
+    }
+    const activeId = this.sections[activeIdx]?.dataset.orbitalSection || "top";
+    for (const dot of this.railDots) {
+      dot.classList.toggle("is-active", dot.dataset.section === activeId);
+    }
+
+    if (!prefersReducedMotion) {
+      const mobile = isMobileViewport();
+      // Sphere curvature parameters — feels unmistakably wrapped around the globe
+      const maxAngleRad = mobile ? 0.3 : 0.56; // ~17° mobile / ~32° desktop
+      const sphereDepth = mobile ? 140 : 340;
+      const arcShiftY = mobile ? 24 : 58;
+
+      // 4. Cylindrical / spherical revolution for each page panel
+      // Keep the active reading band strictly transform-free so text renders razor-sharp.
+      for (let i = 0; i < this.panels.length; i++) {
+        const panel = this.panels[i];
+        const sec = this.sections[i];
+        const isAnalyzer = sec?.dataset.orbitalSection === "analyzer";
+        const center = this.sectionCenters[i];
+        const height = this.sectionHeights[i];
+
+        // Tall analyzer dashboard stays strictly flat while ANY part is comfortably in view
+        if (isAnalyzer) {
+          const top = center - height * 0.5;
+          const bottom = center + height * 0.5;
+          const viewTop = this.smoothScrollY;
+          const viewBottom = viewTop + this.vh;
+          const comfortablyVisible = top < viewBottom - this.vh * 0.12 && bottom > viewTop + this.vh * 0.12;
+          if (comfortablyVisible) {
+            panel.style.transform = "";
+            panel.style.opacity = "1";
+            continue;
+          }
+        }
+
+        const span = Math.max(this.vh * 0.9, height * 0.62);
+        const rawT = (center - viewCenter) / span;
+        const t = this.clamp(rawT, -1.15, 1.15);
+
+        // Generous flat dead-zone so focused text has ZERO GPU resampling blur
+        const absT = Math.abs(t);
+        const soft = absT < 0.34 ? 0 : (absT - 0.34) / 0.81;
+        const eased = soft * soft * (3 - 2 * soft);
+
+        if (eased < 0.004) {
+          panel.style.transform = "";
+          panel.style.opacity = "1";
+          continue;
+        }
+
+        const sign = t < 0 ? -1 : 1;
+        const theta = sign * eased * maxAngleRad;
+
+        const rotateXDeg = (-theta * 180) / Math.PI;
+        const translateZ = -(1 - Math.cos(theta)) * sphereDepth;
+        const translateY = -Math.sin(theta) * arcShiftY;
+        const scale = 1 - (1 - Math.cos(theta)) * (mobile ? 0.14 : 0.24);
+        const opacity = this.clamp(1 - eased * 0.38, 0.52, 1);
+
+        panel.style.transform =
+          `translate3d(0, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) ` +
+          `rotateX(${rotateXDeg.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        panel.style.opacity = opacity.toFixed(3);
+      }
+
+      // 5. Horizontal spherical fan only for outer non-data cards (never blur JSON/commits/tables)
+      for (let i = 0; i < this.arcCards.length; i++) {
+        const card = this.arcCards[i];
+        if (mobile || card.closest("#analyzer")) {
+          card.style.transform = "";
+          continue;
+        }
+        const dir = Number(card.dataset.arcCard || 0);
+        if (dir === 0) {
+          card.style.transform = "";
+          continue;
+        }
+        const dist = this.clamp(
+          Math.abs(this.cardCenters[i] - viewCenter) / (this.vh * 0.92),
+          0,
+          1
+        );
+        const s = dist < 0.32 ? 0 : (dist - 0.32) / 0.68;
+        const curve = s * s * (3 - 2 * s);
+        if (curve < 0.004) {
+          card.style.transform = "";
+          continue;
+        }
+        const rotateY = -dir * curve * 12;
+        const translateZ = -curve * 48;
+        card.style.transform = `translate3d(0, 0, ${translateZ.toFixed(1)}px) rotateY(${rotateY.toFixed(2)}deg)`;
+      }
+    }
+
+    requestAnimationFrame(this.tick);
   }
 }
 
-// ── 2. Boot Globe & Scroll Reveals ─────────────────────────
+// ── 3. Boot Globe & Unified Scroll Engine ──────────────────
 const globeCanvas = document.getElementById("pulse-globe");
 const globe = globeCanvas ? new PulseGlobe(globeCanvas) : null;
+const stageEngine = new SphericalStageEngine(globe);
 
-const header = document.getElementById("site-header");
-window.addEventListener(
-  "scroll",
-  () => {
-    header?.classList.toggle("is-scrolled", window.scrollY > 36);
-  },
-  { passive: true }
-);
-
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("in-view");
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.12 }
-);
-
-document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-
-// ── 3. RepoPulse Analyzer Client ───────────────────────────
+// ── 4. RepoPulse Analyzer Client ───────────────────────────
 const form = document.getElementById("hero-form");
 const input = document.getElementById("repo-input");
 const analyzeBtn = document.getElementById("analyze-btn");
@@ -384,6 +487,7 @@ function setLoading(isLoading) {
   } else {
     loadingShell.classList.add("is-hidden");
   }
+  requestAnimationFrame(() => stageEngine.measure());
 }
 
 function showError(msg) {
@@ -391,6 +495,7 @@ function showError(msg) {
   errorBanner.classList.remove("is-hidden");
   resultsShell.classList.add("is-hidden");
   emptyState.classList.remove("is-hidden");
+  requestAnimationFrame(() => stageEngine.measure());
 }
 
 function escapeText(str) {
@@ -413,10 +518,8 @@ function renderReport(data, cacheStatus) {
   const commits = data.commits;
   const hotspots = data.hotspots;
 
-  // Update 3D globe theme
   globe?.setHealthTheme(onb.onboarding_health_score);
 
-  // Meta bar
   const link = document.getElementById("res-repo-link");
   link.textContent = repo.full_name;
   link.href = repo.html_url;
@@ -428,14 +531,11 @@ function renderReport(data, cacheStatus) {
     repo.description || "No repository description provided.";
   document.getElementById("res-stars").textContent = formatCompact(repo.stars);
   document.getElementById("res-forks").textContent = formatCompact(repo.forks);
-  document.getElementById("res-issues").textContent = formatCompact(
-    repo.open_issues
-  );
+  document.getElementById("res-issues").textContent = formatCompact(repo.open_issues);
   document.getElementById("res-latency").textContent = `${data.meta.duration_ms}ms`;
 
-  // Animated circular score gauge
   const score = onb.onboarding_health_score;
-  const circumference = 2 * Math.PI * 74; // ~465
+  const circumference = 2 * Math.PI * 74;
   const offset = circumference - (score / 100) * circumference;
   const color = getRatingColor(score);
   const gaugeFill = document.getElementById("gauge-fill");
@@ -457,9 +557,7 @@ function renderReport(data, cacheStatus) {
       ? "All six onboarding signals detected."
       : `Missing: ${missing.join(", ")}`;
 
-  // 6 Signal cards
-  const signalsEl = document.getElementById("res-signals");
-  signalsEl.innerHTML = onb.signal_details
+  document.getElementById("res-signals").innerHTML = onb.signal_details
     .map(
       (s) => `
       <div class="signal-item ${s.present ? "pass" : "miss"}">
@@ -475,14 +573,10 @@ function renderReport(data, cacheStatus) {
     )
     .join("");
 
-  // Commit activity bar chart
-  document.getElementById(
-    "res-commit-window"
-  ).textContent = `LATEST ${commits.sampled_commit_count}`;
+  document.getElementById("res-commit-window").textContent = `LATEST ${commits.sampled_commit_count}`;
   const activityEntries = Object.entries(commits.commit_activity || {}).slice(-14);
   const maxAct = Math.max(1, ...activityEntries.map(([, c]) => c));
-  const chartEl = document.getElementById("res-activity-chart");
-  chartEl.innerHTML =
+  document.getElementById("res-activity-chart").innerHTML =
     activityEntries.length === 0
       ? `<p class="section-copy">No commit activity returned.</p>`
       : activityEntries
@@ -497,11 +591,8 @@ function renderReport(data, cacheStatus) {
           })
           .join("");
 
-  // Contributors
   const contribEntries = Object.entries(commits.contributor_activity || {});
-  document.getElementById(
-    "res-contrib-count"
-  ).textContent = `${contribEntries.length} AUTHOR${
+  document.getElementById("res-contrib-count").textContent = `${contribEntries.length} AUTHOR${
     contribEntries.length === 1 ? "" : "S"
   }`;
   const maxContrib = Math.max(1, ...contribEntries.map(([, c]) => c));
@@ -521,13 +612,9 @@ function renderReport(data, cacheStatus) {
     })
     .join("");
 
-  // Hotspots table
-  document.getElementById(
-    "res-hotspot-sample"
-  ).textContent = `${hotspots.sampled_commits_with_diff} DIFFS SAMPLED`;
-  const hotspotsBody = document.getElementById("res-hotspots");
+  document.getElementById("res-hotspot-sample").textContent = `${hotspots.sampled_commits_with_diff} DIFFS SAMPLED`;
   const rows = hotspots.change_hotspots || [];
-  hotspotsBody.innerHTML =
+  document.getElementById("res-hotspots").innerHTML =
     rows.length === 0
       ? `<tr><td colspan="4" style="color:var(--ink-muted)">No diff hotspot data available for this sample.</td></tr>`
       : rows
@@ -537,9 +624,7 @@ function renderReport(data, cacheStatus) {
             const delPct = 100 - addPct;
             return `
               <tr>
-                <td class="file-path-cell" title="${escapeText(h.file)}">${escapeText(
-              h.file
-            )}</td>
+                <td class="file-path-cell" title="${escapeText(h.file)}">${escapeText(h.file)}</td>
                 <td class="num">${h.changes}</td>
                 <td class="num">${formatCompact(h.churn)}</td>
                 <td>
@@ -556,10 +641,7 @@ function renderReport(data, cacheStatus) {
           })
           .join("");
 
-  // Recent commits
-  document.getElementById("res-commits").innerHTML = (
-    commits.recent_commits || []
-  )
+  document.getElementById("res-commits").innerHTML = (commits.recent_commits || [])
     .map(
       (c) => `
       <li class="commit-item">
@@ -574,23 +656,16 @@ function renderReport(data, cacheStatus) {
     )
     .join("");
 
-  // Raw JSON
-  document.getElementById("res-json").textContent = JSON.stringify(
-    data,
-    null,
-    2
-  );
+  document.getElementById("res-json").textContent = JSON.stringify(data, null, 2);
 
-  // Limitations
-  document.getElementById("res-limitations").innerHTML = (
-    data.methodology?.limitations || []
-  )
+  document.getElementById("res-limitations").innerHTML = (data.methodology?.limitations || [])
     .map((line) => `<li>${escapeText(line)}</li>`)
     .join("");
 
   emptyState.classList.add("is-hidden");
   errorBanner.classList.add("is-hidden");
   resultsShell.classList.remove("is-hidden");
+  requestAnimationFrame(() => stageEngine.measure());
 }
 
 async function analyzeRepo(raw) {
@@ -602,9 +677,7 @@ async function analyzeRepo(raw) {
   analyzerSection.scrollIntoView({ behavior: "smooth", block: "start" });
 
   try {
-    const res = await fetch(
-      `/api/analyze?repo=${encodeURIComponent(value)}`
-    );
+    const res = await fetch(`/api/analyze?repo=${encodeURIComponent(value)}`);
     const cacheStatus = res.headers.get("X-RepoPulse-Cache") || "MISS";
     const data = await res.json();
 
