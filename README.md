@@ -12,8 +12,13 @@ The project is being built incrementally with a strong focus on **explainability
 
 ## 📌 Project Status
 
-**Current Milestone:** `v0.4.0-dev`  
-**Status:** 🚧 Active Development
+**Current Release:** `v0.4.0`  
+**Status:** Live on Cloudflare Workers  
+**Live Demo:** https://repopulse.repopulse-worker.workers.dev  
+**API Health:** https://repopulse.repopulse-worker.workers.dev/api/health  
+**Analyze Endpoint:** `https://repopulse.repopulse-worker.workers.dev/api/analyze?repo=owner/repo`
+
+> **Web Dashboard & Edge API (`worker/`):** Inspect any public GitHub repository with an interactive 3D circular globe UI, explainable onboarding health scoring, commit velocity charts, contributor distribution, change hotspots, and 5-minute edge caching on Cloudflare Workers.
 
 RepoPulse has moved beyond the initial repository-analyzer foundation and now includes several repository-history and code-change analysis capabilities.
 
